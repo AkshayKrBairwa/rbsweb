@@ -1,0 +1,57 @@
+# ============================================
+# GITIGNORE FOR PHP/RBSWEB PROJECT
+# ============================================
+
+# Environment files (sensitive)
+.env
+.env.local
+.env.*.local
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE/Editor files
+.idea/
+.vscode/
+*.sublime-*
+
+# Composer (if used)
+vendor/
+composer.phar
+
+# Node modules (if used)
+node_modules/
+
+# Logs
+logs/
+*.log
+
+# Cache
+cache/
+temp/
+tmp/
+
+# Uploads (optional - you may want to keep this or not)
+# assets/uploads/*
+
+# Database
+*.sql
+*.sqlite
+
+# Backup files
+*.bak
+*.old
+*.backup
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini

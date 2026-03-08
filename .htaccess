@@ -1,0 +1,185 @@
+# ============================================
+# PRODUCTION .HTACCESS - CPANEL DEPLOYMENT
+# ============================================
+# IMPORTANT: Upload this file as .htaccess (NOT .htaccess.cpanel)
+# For production server: https://rajoriya.in/
+# 
+# DEPLOYMENT INSTRUCTIONS:
+# 1. Rename this file to .htaccess before uploading
+# 2. Upload to public_html/ directory
+# 3. Upload .env.cpanel (renamed to .env) with production credentials
+# 4. Upload all project files to public_html/
+# 5. Import database.sql to your MySQL database in CPanel
+# ============================================
+
+# Enable rewrite engine
+RewriteEngine On
+
+# Set base directory for root domain
+RewriteBase /
+
+# ============================================
+# FORCE HTTPS (Uncomment after SSL is configured)
+# ============================================
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ============================================
+# WWW TO NON-WWW REDIRECT (Canonical URL) - Optional
+# ============================================
+# RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+# RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+# ============================================
+# SEO URL REDIRECTIONS (Uncomment if seo folder exists)
+# ============================================
+# Redirect robots.txt to dynamic generator
+# RewriteRule ^robots\.txt$ seo/robots.php [L,QSA]
+
+# Redirect sitemap.xml to dynamic generator  
+# RewriteRule ^sitemap\.xml$ seo/sitemap.php [L,QSA]
+
+# ============================================
+# SKIP RULES
+# ============================================
+# Skip rewriting for actual files and directories
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Skip rewriting for admin folder
+RewriteRule ^admin/ - [L]
+
+# Skip rewriting for assets folder
+RewriteRule ^assets/ - [L]
+
+# Skip rewriting for ajax folder
+RewriteRule ^ajax/ - [L]
+
+# Skip rewriting for modules folder
+RewriteRule ^modules/ - [L]
+
+# Skip rewriting for install folder
+RewriteRule ^install/ - [L]
+
+# Skip rewriting for layout folder
+RewriteRule ^layout/ - [L]
+
+# Skip rewriting for index.php
+RewriteRule ^index\.php$ - [L]
+
+# ============================================
+# DYNAMIC ROUTING
+# ============================================
+# Rewrite all other requests to index.php
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# ============================================
+# SECURITY
+# ============================================
+# Prevent directory browsing
+Options -Indexes
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Prevent access to sensitive files (Apache 2.4 syntax)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(sql|log|ini|env|bak|md)$">
+    Require all denied
+</FilesMatch>
+
+# ============================================
+# BROWSER CACHING (Production - Long Cache)
+# ============================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images - 1 year
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # Video - 1 year
+    ExpiresByType video/mp4 "access plus 1 year"
+    ExpiresByType video/mpeg "access plus 1 year"
+    ExpiresByType video/webm "access plus 1 year"
+    
+    # CSS, JavaScript - 1 month
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    
+    # Fonts - 1 year
+    ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
+    ExpiresByType application/x-font "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    
+    # Other - 1 week
+    ExpiresByType application/pdf "access plus 1 week"
+    ExpiresByType text/x-markdown "access plus 1 week"
+</IfModule>
+
+# ============================================
+# GZIP COMPRESSION
+# ============================================
+<IfModule mod_deflate.c>
+    # Enable compression
+    SetOutputFilter DEFLATE
+    
+    # Compress HTML, CSS, JavaScript, Text, XML and fonts
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
+    AddOutputFilterByType DEFLATE application/x-font
+    AddOutputFilterByType DEFLATE application/x-font-opentype
+    AddOutputFilterByType DEFLATE application/x-font-truetype
+    AddOutputFilterByType DEFLATE application/x-font-ttf
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE image/x-icon
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    
+    # Remove browser bugs
+    BrowserMatch ^Mozilla/4 gzip-only-text/html
+    BrowserMatch ^Mozilla/4\.0[678] no-gzip
+    BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+    
+    # Proxy servers don't cache or deflate content
+    Header append Vary User-Agent env=!dont-vary
+</IfModule>
+
+# ============================================
+# PHP SETTINGS (Optional - adjust as needed)
+# ============================================
+<IfModule mod_php.c>
+    # Increase memory limit if needed
+    # php_value memory_limit 256M
+    
+    # Increase upload max file size
+    # php_value upload_max_filesize 10M
+    # php_value post_max_size 10M
+</IfModule>
